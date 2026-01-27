@@ -1,0 +1,113 @@
+alias: Single-Press Cover Transition
+description: ""
+mode: restart
+fields:
+  target_entity:
+    selector:
+      entity: {}
+    name: target_entity
+    required: true
+  target_entity_state:
+    selector:
+      entity: {}
+    name: target_entity_state
+    required: true
+sequence:
+  - alias: Update cover state
+    choose:
+      - alias: Cover state is opening (1) but actually open (2)
+        conditions:
+          - alias: Cover state is opening (1)
+            condition: template
+            value_template: "{{ states(target_entity_state) | float(0) == 1 }}"
+          - alias: Cover is open (2)
+            condition: template
+            value_template: "{{ state_attr(target_entity, 'current_position') > 90 }}"
+        sequence:
+          - alias: Set cover state to open (2)
+            action: input_number.set_value
+            data:
+              value: 2
+            target:
+              entity_id: "{{ target_entity_state }}"
+      - alias: Cover state is closing (3) but actually closed (0)
+        conditions:
+          - alias: Cover state is closing (3)
+            condition: template
+            value_template: "{{ states(target_entity_state) | float(0) == 3 }}"
+          - alias: Cover is closed (0)
+            condition: template
+            value_template: "{{ state_attr(target_entity, 'current_position') < 10 }}"
+        sequence:
+          - alias: Set cover state to closed (0)
+            action: input_number.set_value
+            data:
+              value: 0
+            target:
+              entity_id: "{{ target_entity_state }}"
+  - alias: Evaluate cover state
+    choose:
+      - alias: Cover state is closed (0)
+        conditions:
+          - alias: Cover state is closed (0)
+            condition: template
+            value_template: "{{ states(target_entity_state) | float(0) == 0 }}"
+        sequence:
+          - alias: Set cover state to opening (1)
+            action: input_number.set_value
+            data:
+              value: 1
+            target:
+              entity_id: "{{ target_entity_state }}"
+          - alias: Open cover
+            action: cover.open_cover
+            target:
+              entity_id: "{{ target_entity }}"
+      - alias: Cover state is opening (1)
+        conditions:
+          - alias: Cover state is opening (1)
+            condition: template
+            value_template: "{{ states(target_entity_state) | float(0) == 1 }}"
+        sequence:
+          - alias: Set cover state to open (2)
+            action: input_number.set_value
+            data:
+              value: 2
+            target:
+              entity_id: "{{ target_entity_state }}"
+          - alias: Stop cover
+            action: cover.stop_cover
+            target:
+              entity_id: "{{ target_entity }}"
+      - alias: Cover state is open (2)
+        conditions:
+          - alias: Cover state is open (2)
+            condition: template
+            value_template: "{{ states(target_entity_state) | float(0) == 2 }}"
+        sequence:
+          - alias: Set cover state to closing (3)
+            action: input_number.set_value
+            data:
+              value: 3
+            target:
+              entity_id: "{{ target_entity_state }}"
+          - alias: Close cover
+            action: cover.close_cover
+            target:
+              entity_id: "{{ target_entity }}"
+      - alias: Cover state is closing (3)
+        conditions:
+          - alias: Cover state is closing (3)
+            condition: template
+            value_template: "{{ states(target_entity_state) | float(0) == 3 }}"
+        sequence:
+          - alias: Set cover state to closed (0)
+            action: input_number.set_value
+            data:
+              value: 0
+            target:
+              entity_id: "{{ target_entity_state }}"
+          - alias: Stop cover
+            action: cover.stop_cover
+            target:
+              entity_id: "{{ target_entity }}"

@@ -1,0 +1,37 @@
+alias: Single-Press Switch Toggle
+description: ""
+mode: restart
+fields:
+  trigger_entity:
+    selector:
+      entity: {}
+    name: trigger_entity
+    required: true
+  target_entity:
+    selector:
+      entity: {}
+    name: target_entity
+    required: true
+sequence:
+  - alias: Evaluate switch state
+    choose:
+      - alias: Switch state is off (false)
+        conditions:
+          - alias: Switch state is off (false)
+            condition: template
+            value_template: "{{ states(trigger_entity) == 'on' }}"
+        sequence:
+          - alias: Turn on switch
+            action: switch.turn_on
+            target:
+              entity_id: "{{ target_entity }}"
+      - alias: Switch state is on (true)
+        conditions:
+          - alias: Switch state is on (true)
+            condition: template
+            value_template: "{{ states(trigger_entity) == 'off' }}"
+        sequence:
+          - alias: Turn off switch
+            action: switch.turn_off
+            target:
+              entity_id: "{{ target_entity }}"
